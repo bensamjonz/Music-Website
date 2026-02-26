@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Explorer for Kids</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(160deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 40px 20px 30px;
+      background: linear-gradient(90deg, #e94560, #f5a623, #7ed321, #4a90e2, #9b59b6, #e94560);
+      background-size: 300% 100%;
+      animation: rainbow 10s linear infinite;
+    }
+    @keyframes rainbow {
+      0%   { background-position: 0% 0%; }
+      100% { background-position: 300% 0%; }
+    }
+    header h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 3px 3px 8px rgba(0,0,0,0.35);
+      letter-spacing: 2px;
+    }
+    header p {
+      margin-top: 10px;
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.92);
+    }
+
+    /* ── Nav ── */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 20px;
+      flex-wrap: wrap;
+      background: rgba(0,0,0,0.35);
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 20px;
+      border-radius: 25px;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.18);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.25s;
+    }
+    nav a:hover {
+      background: rgba(255,255,255,0.22);
+      transform: translateY(-2px);
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 30px 20px 50px;
+    }
+
+    section {
+      margin-bottom: 55px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    section h2 {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    section p {
+      line-height: 1.75;
+      color: rgba(255,255,255,0.85);
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    /* ── Fun Fact ── */
+    .fun-fact {
+      background: linear-gradient(135deg, rgba(245,166,35,0.15), rgba(233,69,96,0.12));
+      border-left: 4px solid #f5a623;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin: 18px 0 0;
+    }
+    .fun-fact strong {
+      color: #f5a623;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover  { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.45; cursor: default; transform: none; box-shadow: none; }
+    .btn-green { background: #2ecc71; color: #fff; }
+    .btn-red   { background: #e94560; color: #fff; }
+
+    /* ────────────────────────────────────────────
+       SECTION 1 – Notes & Pitch
+    ──────────────────────────────────────────── */
+    .note-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .note-ball {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      font-weight: 900;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      transition: transform 0.15s;
+    }
+    .note-ball:hover  { transform: scale(1.12) rotate(4deg); }
+    .note-ball.pop    { animation: pop 0.3s ease; }
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.28); }
+      100% { transform: scale(1.1); }
+    }
+    .nC { background: linear-gradient(135deg,#e74c3c,#c0392b); }
+    .nD { background: linear-gradient(135deg,#e67e22,#d35400); }
+    .nE { background: linear-gradient(135deg,#f1c40f,#e6ac00); color:#333; }
+    .nF { background: linear-gradient(135deg,#2ecc71,#27ae60); }
+    .nG { background: linear-gradient(135deg,#3498db,#2980b9); }
+    .nA { background: linear-gradient(135deg,#9b59b6,#8e44ad); }
+    .nB { background: linear-gradient(135deg,#e91e63,#c2185b); }
+
+    .staff-wrap {
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 18px;
+      margin: 20px 0;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .staff-wrap figcaption {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.45);
+      margin-top: 8px;
+    }
+
+    /* pitch bars */
+    .pitch-demo {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 130px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .pitch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .pitch-col .bar {
+      width: 42px;
+      border-radius: 6px 6px 0 0;
+      transition: opacity 0.15s;
+    }
+    .pitch-col:hover .bar { opacity: 0.75; }
+    .pitch-col .bar-label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.6);
+    }
+
+    /* ────────────────────────────────────────────
+       SECTION 2 – Rhythm & Beat
+    ──────────────────────────────────────────── */
+    .beat-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .beat-dot {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      transition: all 0.08s;
+    }
+    .beat-dot.strong { border-color: #e94560; }
+    .beat-dot.lit {
+      background: #f5a623;
+      border-color: #f5a623;
+      box-shadow: 0 0 22px rgba(245,166,35,0.65);
+      transform: scale(1.2);
+    }
+    .beat-dot.strong.lit {
+      background: #e94560;
+      border-color: #e94560;
+      box-shadow: 0 0 22px rgba(233,69,96,0.65);
+    }
+
+    .metro-controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tempo-box {
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      min-width: 110px;
+      text-align: center;
+    }
+    input[type="range"] {
+      accent-color: #e94560;
+      width: 140px;
+      cursor: pointer;
+    }
+
+    /* note values */
+    .note-value-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .note-value-card {
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 16px 12px;
+    }
+    .note-value-card .sym { font-size: 2.4rem; line-height: 1.1; }
+    .note-value-card .name { font-weight: 700; margin: 6px 0 4px; }
+    .note-value-card .beats { color: rgba(255,255,255,0.55); font-size: 0.85rem; }
+
+    /* ────────────────────────────────────────────
+       SECTION 3 – Instruments
+    ──────────────────────────────────────────── */
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .family-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 20px;
+      border-top: 3px solid transparent;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .family-card:hover { transform: translateY(-5px); }
+    .family-card .big-emoji { font-size: 2.6rem; }
+    .family-card h3 { font-size: 1.15rem; margin: 10px 0 6px; }
+    .family-card .tagline {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 10px;
+    }
+    .family-card ul { list-style: none; }
+    .family-card li { color: rgba(255,255,255,0.75); font-size: 0.93rem; margin-bottom: 3px; }
+    .family-card li::before { content: '♪ '; color: #f5a623; }
+    .fc-strings    { border-top-color: #e74c3c; }
+    .fc-woodwinds  { border-top-color: #2ecc71; }
+    .fc-brass      { border-top-color: #f5a623; }
+    .fc-percussion { border-top-color: #9b59b6; }
+
+    /* ────────────────────────────────────────────
+       SECTION 4 – Piano
+    ──────────────────────────────────────────── */
+    .piano-scroll { overflow-x: auto; padding: 20px 0 10px; }
+
+    .piano {
+      position: relative;
+      height: 190px;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    .wkey {
+      position: absolute;
+      width: 52px;
+      height: 178px;
+      background: linear-gradient(to bottom, #f0f0f0, #ffffff);
+      border: 1.5px solid #aaa;
+      border-radius: 0 0 7px 7px;
+      bottom: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+      z-index: 1;
+      transition: background 0.08s;
+    }
+    .wkey:hover       { background: linear-gradient(to bottom, #ffe5e5, #ffcccc); }
+    .wkey.pressed     { background: linear-gradient(to bottom, #ffd700, #ffaa00) !important; transform: translateY(2px); }
+    .wkey .note-name  { font-size: 0.7rem; font-weight: 700; color: #555; }
+    .wkey .kb-hint    { font-size: 0.65rem; color: #999; margin-top: 2px; }
+
+    .bkey {
+      position: absolute;
+      width: 34px;
+      height: 110px;
+      background: linear-gradient(to bottom, #3a3a3a, #111);
+      border-radius: 0 0 5px 5px;
+      bottom: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      z-index: 2;
+      transition: background 0.08s;
+    }
+    .bkey:hover       { background: linear-gradient(to bottom, #555, #222); }
+    .bkey.pressed     { background: linear-gradient(to bottom, #997700, #664400) !important; transform: translateY(2px); }
+    .bkey .kb-hint    { font-size: 0.58rem; color: #888; }
+
+    .piano-feedback {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 1rem;
+      color: rgba(255,255,255,0.6);
+      min-height: 1.5em;
+    }
+    .key-hint-box {
+      background: rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 540px) {
+      .piano { transform: scale(0.72); transform-origin: top left; }
+      .piano-scroll { min-height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎵 Music Explorer</h1>
+  <p>Learn the basics of music — notes, rhythm, instruments &amp; more!</p>
+</header>
+
+<nav>
+  <a href="#notes">🎼 Notes &amp; Pitch</a>
+  <a href="#rhythm">🥁 Rhythm &amp; Beat</a>
+  <a href="#instruments">🎺 Instruments</a>
+  <a href="#piano">🎹 Play Piano</a>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════════
+       SECTION 1: Notes & Pitch
+  ══════════════════════════════════════════ -->
+  <section id="notes">
+    <h2>🎼 Notes &amp; Pitch</h2>
+    <p>Music is built from <strong>notes</strong> — sounds that each have a specific <strong>pitch</strong> (how high or low they sound). In Western music there are <strong>7 main notes</strong>, named after the first 7 letters of the alphabet.</p>
+    <p>Click each note to hear it!</p>
+
+    <div class="note-grid" id="noteGrid"></div>
+
+    <p><strong>Pitch</strong> describes how high or low a sound is. On a musical staff, notes placed higher on the page sound higher in pitch.</p>
+
+    <div class="staff-wrap">
+      <figure>
+        <svg width="480" height="110" viewBox="0 0 480 110" aria-label="Musical staff showing notes C E G B with rising pitch">
+          <!-- 5 staff lines -->
+          <line x1="50" y1="22"  x2="460" y2="22"  stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <line x1="50" y1="37"  x2="460" y2="37"  stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <line x1="50" y1="52"  x2="460" y2="52"  stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <line x1="50" y1="67"  x2="460" y2="67"  stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <line x1="50" y1="82"  x2="460" y2="82"  stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <!-- Treble clef -->
+          <text x="52" y="82" font-size="72" fill="rgba(255,255,255,0.7)" font-family="serif">𝄞</text>
+          <!-- C (ledger line below) -->
+          <line x1="142" y1="97" x2="168" y2="97" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <ellipse cx="155" cy="97" rx="11" ry="7.5" fill="#e74c3c" transform="rotate(-12,155,97)"/>
+          <line x1="166"  y1="97"  x2="166" y2="42" stroke="#e74c3c" stroke-width="2"/>
+          <text x="147" y="112" font-size="11" fill="#e74c3c" font-weight="bold">C</text>
+          <!-- E -->
+          <ellipse cx="225" cy="67" rx="11" ry="7.5" fill="#f1c40f" transform="rotate(-12,225,67)"/>
+          <line x1="236" y1="67" x2="236" y2="12" stroke="#f1c40f" stroke-width="2"/>
+          <text x="217" y="82" font-size="11" fill="#f1c40f" font-weight="bold">E</text>
+          <!-- G -->
+          <ellipse cx="305" cy="52" rx="11" ry="7.5" fill="#3498db" transform="rotate(-12,305,52)"/>
+          <line x1="316" y1="52" x2="316" y2="-3" stroke="#3498db" stroke-width="2"/>
+          <text x="297" y="67" font-size="11" fill="#3498db" font-weight="bold">G</text>
+          <!-- B -->
+          <ellipse cx="385" cy="37" rx="11" ry="7.5" fill="#9b59b6" transform="rotate(-12,385,37)"/>
+          <line x1="396" y1="37" x2="396" y2="-18" stroke="#9b59b6" stroke-width="2"/>
+          <text x="377" y="52" font-size="11" fill="#9b59b6" font-weight="bold">B</text>
+          <!-- Arrow hint -->
+          <text x="437" y="28"  font-size="10" fill="rgba(255,255,255,0.45)">Higher</text>
+          <text x="437" y="88"  font-size="10" fill="rgba(255,255,255,0.45)">Lower</text>
+          <line x1="455" y1="32" x2="455" y2="85" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" marker-end="url(#arrowDown)" marker-start="url(#arrowUp)"/>
+          <defs>
+            <marker id="arrowUp"   markerWidth="6" markerHeight="6" refX="3" refY="6" orient="auto"><path d="M0,6 L3,0 L6,6" fill="rgba(255,255,255,0.4)"/></marker>
+            <marker id="arrowDown" markerWidth="6" markerHeight="6" refX="3" refY="0" orient="auto"><path d="M0,0 L3,6 L6,0" fill="rgba(255,255,255,0.4)"/></marker>
+          </defs>
+        </svg>
+        <figcaption>Notes higher on the staff = higher pitch. Click a note ball above to hear it!</figcaption>
+      </figure>
+    </div>
+
+    <div class="fun-fact">
+      <strong>Fun Fact!</strong>
+      The musical alphabet goes A B C D E F G — then starts over! Each repeat is called an <em>octave</em>. A piano has over 7 octaves!
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       SECTION 2: Rhythm & Beat
+  ══════════════════════════════════════════ -->
+  <section id="rhythm">
+    <h2>🥁 Rhythm &amp; Beat</h2>
+    <p><strong>Rhythm</strong> is the pattern of long and short sounds in music. The <strong>beat</strong> is the steady pulse underneath everything — like your heartbeat, but for a song.</p>
+    <p>Most songs are split into groups of <strong>4 beats</strong> called <em>measures</em>. The <strong>first beat</strong> (red) is always the strongest. Press <strong>Start</strong> to feel the beat!</p>
+
+    <div class="beat-row" id="beatRow"></div>
+
+    <div class="metro-controls">
+      <button class="btn btn-green" id="startBtn">&#9654; Start</button>
+      <button class="btn btn-red"   id="stopBtn" disabled>&#9632; Stop</button>
+      <div>
+        <div class="tempo-box" id="tempoDisplay">80 BPM</div>
+        <input type="range" id="tempoSlider" min="40" max="200" value="80" aria-label="Tempo">
+      </div>
+    </div>
+
+    <h3 style="font-size:1.1rem; margin-bottom:10px;">Note Values</h3>
+    <div class="note-value-grid">
+      <div class="note-value-card"><div class="sym">𝅝</div><div class="name">Whole Note</div><div class="beats">4 beats</div></div>
+      <div class="note-value-card"><div class="sym">𝅗𝅥</div><div class="name">Half Note</div><div class="beats">2 beats</div></div>
+      <div class="note-value-card"><div class="sym">♩</div><div class="name">Quarter Note</div><div class="beats">1 beat</div></div>
+      <div class="note-value-card"><div class="sym">♪</div><div class="name">Eighth Note</div><div class="beats">½ beat</div></div>
+    </div>
+
+    <div class="fun-fact">
+      <strong>What is BPM?</strong>
+      BPM = Beats Per Minute. A slow lullaby might be 60 BPM. A fast dance track might hit 140 BPM!
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       SECTION 3: Instruments
+  ══════════════════════════════════════════ -->
+  <section id="instruments">
+    <h2>🎺 Instrument Families</h2>
+    <p>Orchestral instruments are grouped into <strong>four families</strong> based on how they make their sound. Hover over each family to explore!</p>
+
+    <div class="family-grid">
+      <div class="family-card fc-strings">
+        <div class="big-emoji">🎻</div>
+        <h3>Strings</h3>
+        <p class="tagline">Sound made by vibrating strings</p>
+        <ul>
+          <li>Violin</li><li>Viola</li><li>Cello</li>
+          <li>Double Bass</li><li>Guitar</li><li>Harp</li>
+        </ul>
+      </div>
+      <div class="family-card fc-woodwinds">
+        <div class="big-emoji">🎷</div>
+        <h3>Woodwinds</h3>
+        <p class="tagline">Sound made by blowing air through a tube</p>
+        <ul>
+          <li>Flute</li><li>Clarinet</li><li>Oboe</li>
+          <li>Bassoon</li><li>Saxophone</li><li>Recorder</li>
+        </ul>
+      </div>
+      <div class="family-card fc-brass">
+        <div class="big-emoji">🎺</div>
+        <h3>Brass</h3>
+        <p class="tagline">Sound made by buzzing lips into a mouthpiece</p>
+        <ul>
+          <li>Trumpet</li><li>French Horn</li><li>Trombone</li>
+          <li>Tuba</li><li>Flugelhorn</li>
+        </ul>
+      </div>
+      <div class="family-card fc-percussion">
+        <div class="big-emoji">🥁</div>
+        <h3>Percussion</h3>
+        <p class="tagline">Sound made by hitting, shaking, or scraping</p>
+        <ul>
+          <li>Snare Drum</li><li>Xylophone</li><li>Marimba</li>
+          <li>Timpani</li><li>Cymbals</li><li>Triangle</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="fun-fact">
+      <strong>Did you know?</strong>
+      The piano is technically a <em>percussion</em> instrument — tiny hammers inside it strike the strings every time you press a key!
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       SECTION 4: Interactive Piano
+  ══════════════════════════════════════════ -->
+  <section id="piano">
+    <h2>🎹 Play the Piano</h2>
+    <p>Click any key to play a note! You can also use your computer keyboard — the letters are shown on each key.</p>
+
+    <div class="piano-scroll">
+      <div class="piano" id="piano"></div>
+    </div>
+
+    <div class="piano-feedback" id="pianoFeedback">Press a key to hear a note!</div>
+
+    <div class="key-hint-box">
+      <strong>Keyboard shortcuts —</strong>
+      White keys: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> &nbsp;|&nbsp;
+      Black keys: <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd>
+    </div>
+
+    <div class="fun-fact">
+      <strong>Try this!</strong>
+      Play C → E → G one after the other (keys <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd>). That's a <em>C Major chord</em> — one of the most common sounds in music!
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Keep exploring music — the world always needs more musicians!</p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  Audio Engine
+// ═══════════════════════════════════════════════════════
+let audioCtx = null;
+function ctx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playNote(freq, duration = 1.2) {
+  const ac = ctx();
+  const osc1 = ac.createOscillator();
+  const osc2 = ac.createOscillator();
+  const gain = ac.createGain();
+
+  osc1.connect(gain); osc2.connect(gain); gain.connect(ac.destination);
+  osc1.type = 'triangle'; osc1.frequency.value = freq;
+  osc2.type = 'sine';     osc2.frequency.value = freq * 2; // octave harmonic
+
+  const now = ac.currentTime;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.22, now + 0.01);   // attack
+  gain.gain.exponentialRampToValueAtTime(0.13, now + 0.12); // decay
+  gain.gain.setValueAtTime(0.13, now + duration - 0.18);    // sustain
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration); // release
+
+  osc1.start(now); osc2.start(now);
+  osc1.stop(now + duration); osc2.stop(now + duration);
+}
+
+function playClick(accent) {
+  const ac = ctx();
+  const osc  = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.connect(gain); gain.connect(ac.destination);
+  osc.type = 'square';
+  osc.frequency.value = accent ? 880 : 440;
+  const now = ac.currentTime;
+  gain.gain.setValueAtTime(0.18, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+  osc.start(now); osc.stop(now + 0.08);
+}
+
+// ═══════════════════════════════════════════════════════
+//  Section 1: Note balls
+// ═══════════════════════════════════════════════════════
+const noteData = [
+  { name:'C', freq:261.63, cls:'nC' },
+  { name:'D', freq:293.66, cls:'nD' },
+  { name:'E', freq:329.63, cls:'nE' },
+  { name:'F', freq:349.23, cls:'nF' },
+  { name:'G', freq:392.00, cls:'nG' },
+  { name:'A', freq:440.00, cls:'nA' },
+  { name:'B', freq:493.88, cls:'nB' },
+];
+
+const noteGrid = document.getElementById('noteGrid');
+noteData.forEach(n => {
+  const el = document.createElement('div');
+  el.className = `note-ball ${n.cls}`;
+  el.textContent = n.name;
+  el.title = `Click to hear note ${n.name}`;
+  el.addEventListener('click', () => {
+    playNote(n.freq, 1.0);
+    el.classList.remove('pop');
+    void el.offsetWidth; // reflow to restart animation
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 400);
+  });
+  noteGrid.appendChild(el);
+});
+
+// ═══════════════════════════════════════════════════════
+//  Section 2: Metronome
+// ═══════════════════════════════════════════════════════
+const BEATS = 4;
+let currentBeat = -1, metro = null, tempo = 80;
+
+const beatRow    = document.getElementById('beatRow');
+const startBtn   = document.getElementById('startBtn');
+const stopBtn    = document.getElementById('stopBtn');
+const tempoSlider= document.getElementById('tempoSlider');
+const tempoDisplay=document.getElementById('tempoDisplay');
+
+for (let i = 0; i < BEATS; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'beat-dot' + (i === 0 ? ' strong' : '');
+  dot.textContent = i + 1;
+  dot.id = `bd-${i}`;
+  beatRow.appendChild(dot);
+}
+
+function tick() {
+  if (currentBeat >= 0) document.getElementById(`bd-${currentBeat}`).classList.remove('lit');
+  currentBeat = (currentBeat + 1) % BEATS;
+  document.getElementById(`bd-${currentBeat}`).classList.add('lit');
+  playClick(currentBeat === 0);
+}
+
+startBtn.addEventListener('click', () => {
+  currentBeat = -1;
+  tick();
+  metro = setInterval(tick, 60000 / tempo);
+  startBtn.disabled = true;
+  stopBtn.disabled  = false;
+});
+
+stopBtn.addEventListener('click', () => {
+  clearInterval(metro); metro = null;
+  if (currentBeat >= 0) document.getElementById(`bd-${currentBeat}`).classList.remove('lit');
+  currentBeat = -1;
+  startBtn.disabled = false;
+  stopBtn.disabled  = true;
+});
+
+tempoSlider.addEventListener('input', () => {
+  tempo = +tempoSlider.value;
+  tempoDisplay.textContent = `${tempo} BPM`;
+  if (metro) { clearInterval(metro); metro = setInterval(tick, 60000 / tempo); }
+});
+
+// ═══════════════════════════════════════════════════════
+//  Section 4: Piano
+// ═══════════════════════════════════════════════════════
+// White key width = 52px, black key width = 34px
+// 8 white keys: C D E F G A B C  (indices 0-7)
+// 5 black keys with absolute left positions:
+//   C# ≈ 35, D# ≈ 87, F# ≈ 191, G# ≈ 243, A# ≈ 295
+const keys = [
+  { note:'C4',  freq:261.63, type:'w', label:'C', kb:'a', left:0   },
+  { note:'C#4', freq:277.18, type:'b', label:'C#',kb:'w', left:35  },
+  { note:'D4',  freq:293.66, type:'w', label:'D', kb:'s', left:52  },
+  { note:'D#4', freq:311.13, type:'b', label:'D#',kb:'e', left:87  },
+  { note:'E4',  freq:329.63, type:'w', label:'E', kb:'d', left:104 },
+  { note:'F4',  freq:349.23, type:'w', label:'F', kb:'f', left:156 },
+  { note:'F#4', freq:369.99, type:'b', label:'F#',kb:'t', left:191 },
+  { note:'G4',  freq:392.00, type:'w', label:'G', kb:'g', left:208 },
+  { note:'G#4', freq:415.30, type:'b', label:'G#',kb:'y', left:243 },
+  { note:'A4',  freq:440.00, type:'w', label:'A', kb:'h', left:260 },
+  { note:'A#4', freq:466.16, type:'b', label:'A#',kb:'u', left:295 },
+  { note:'B4',  freq:493.88, type:'w', label:'B', kb:'j', left:312 },
+  { note:'C5',  freq:523.25, type:'w', label:'C', kb:'k', left:364 },
+];
+
+const pianoEl   = document.getElementById('piano');
+const feedback  = document.getElementById('pianoFeedback');
+const kbMap     = {};
+
+const totalWidth = 8 * 52; // 8 white keys
+pianoEl.style.width = totalWidth + 'px';
+
+keys.forEach(k => {
+  const el = document.createElement('div');
+  el.className = k.type === 'w' ? 'wkey' : 'bkey';
+  el.style.left = k.left + 'px';
+
+  if (k.type === 'w') {
+    el.innerHTML = `<span class="note-name">${k.label}</span><span class="kb-hint">${k.kb.toUpperCase()}</span>`;
+  } else {
+    el.innerHTML = `<span class="kb-hint">${k.kb.toUpperCase()}</span>`;
+  }
+
+  const activate = () => {
+    playNote(k.freq, 1.2);
+    feedback.textContent = `Playing: ${k.note}  (${k.freq.toFixed(0)} Hz)`;
+    el.classList.add('pressed');
+    setTimeout(() => el.classList.remove('pressed'), 200);
+  };
+
+  el.addEventListener('mousedown', activate);
+  el.addEventListener('touchstart', e => { e.preventDefault(); activate(); }, { passive: false });
+  kbMap[k.kb] = activate;
+  pianoEl.appendChild(el);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const fn = kbMap[e.key.toLowerCase()];
+  if (fn) fn();
+});
+</script>
+
+</body>
+</html>
